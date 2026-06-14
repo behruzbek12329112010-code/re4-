@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Code Visualizer - Oq Koinot</title>
+    <style>
+        /* Asosiy sozlamalar */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #ffffff; color: #111111; line-height: 1.6; padding-bottom: 50px; }
+        
+        .container { max-width: 800px; margin: 20px auto; padding: 0 20px; }
+
+        /* Navbar */
+        .navbar { border-bottom: 1px solid #eaeaea; padding: 15px 20px; position: sticky; top: 0; background: rgba(255,255,255,0.95); z-index: 100; }
+        .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+
+        /* Form */
+        textarea { width: 100%; height: 180px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; margin-top: 10px; resize: none; }
+        button { width: 100%; padding: 15px; background: #111; color: #fff; border: none; border-radius: 8px; margin-top: 10px; cursor: pointer; font-weight: 600; }
+
+        /* Canvas & Nodes */
+        .canvas-area { margin-top: 20px; padding: 20px; border: 1px dashed #ccc; border-radius: 8px; display: flex; flex-wrap: wrap; gap: 10px; min-height: 150px; justify-content: center; }
+        .node { padding: 10px 15px; border: 1px solid #111; border-radius: 6px; font-size: 0.9rem; background: #fff; }
+        
+        .hidden { display: none !important; }
+
+        /* Mobile Responsive */
+        @media (max-width: 600px) {
+            .navbar { padding: 15px; }
+            h2 { font-size: 1.2rem; }
+            .container { margin: 10px auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo"><span>CodeViz Pro</span></div>
+    </nav>
+
+    <main class="container">
+        <section class="editor-section">
+            <h2>Kodni kiriting</h2>
+            <textarea id="codeInput" placeholder="function test() { ... }"></textarea>
+            <button id="analyzeBtn">Tahlil qilish</button>
+        </section>
+
+        <section class="visualizer-section">
+            <div id="loader" class="hidden" style="text-align: center; margin: 20px;"> Tahlil qilinmoqda...</div>
+            <div id="canvasArea" class="canvas-area">
+                <p class="placeholder-text">Natija shu yerda ko'rinadi</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const codeInput = document.getElementById('codeInput');
+        const canvasArea = document.getElementById('canvasArea');
+        const loader = document.getElementById('loader');
+
+        analyzeBtn.addEventListener('click', () => {
+            const code = codeInput.value;
+            if (!code.trim()) return alert("Iltimos, kod kiriting!");
+
+            canvasArea.innerHTML = '';
+            loader.classList.remove('hidden');
+
+            setTimeout(() => {
+                loader.classList.add('hidden');
+                const functionRegex = /function\s+([a-zA-Z0-9_]+)\s*\(/g;
+                let match;
+                let found = false;
+
+                while ((match = functionRegex.exec(code)) !== null) {
+                    found = true;
+                    const nodeEl = document.createElement('div');
+                    nodeEl.className = 'node';
+                    nodeEl.innerHTML = `<strong>⚙️ ${match[1]}()</strong>`;
+                    canvasArea.appendChild(nodeEl);
+                }
+
+                if (!found) canvasArea.innerHTML = '<p>Funksiya topilmadi.</p>';
+            }, 800);
+        });
+    </script>
+</body>
+</html>

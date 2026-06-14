@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Code Visualizer - Oq Koinot</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <div class="clock-icon">
+                <div class="hand hour-hand"></div>
+                <div class="hand minute-hand"></div>
+            </div>
+            <span>CodeViz Pro</span>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="editor-section">
+            <div class="section-header">
+                <h2>Kodni kiriting</h2>
+                <span class="status-badge">Soat kabi aniq</span>
+            </div>
+            <textarea id="codeInput" placeholder="function BehruzbekApp() {&#10;  console.log('Gigant dastur ishga tushdi!');&#10;  initReactProject();&#10;}"></textarea>
+            <button id="analyzeBtn">Tahlil qilish va Chizish</button>
+        </section>
+
+        <section class="visualizer-section">
+            <div class="clockwork-loader hidden" id="loader">
+                <div class="gear">⚙️</div>
+                <p>Algoritmlar soat kabi aylanmoqda...</p>
+            </div>
+            <div id="canvasArea" class="canvas-area">
+                <p class="placeholder-text">Natija bu yerda vizual chiziladi</p>
+            </div>
+        </section>
+
+        <section class="infinite-feed">
+            <h2>Cheksiz Tahlillar Tarixi</h2>
+            <div id="feedContainer">
+                </div>
+            <div id="loadingMore" class="loading-more hidden">
+                <div class="small-clock">🕐</div> Yana ma'lumotlar yuklanmoqda...
+            </div>
+        </section>
+    </main>
+<style>
+    /* Asosiy sozlamalar (Oq dizayn) */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background-color: #ffffff;
+    color: #111111;
+    line-height: 1.6;
+}
+
+/* Navigatsiya va Soat animatsiyasi */
+.navbar {
+    border-bottom: 1px solid #eaeaea;
+    padding: 15px 40px;
+    position: sticky;
+    top: 0;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.clock-icon {
+    width: 24px;
+    height: 24px;
+    border: 2px solid #111;
+    border-radius: 50%;
+    position: relative;
+}
+
+.hand {
+    position: absolute;
+    background: #111;
+    bottom: 50%;
+    left: 50%;
+    transform-origin: bottom;
+    border-radius: 2px;
+}
+
+.hour-hand {
+    width: 2px;
+    height: 6px;
+    transform: translateX(-50%) rotate(45deg);
+    animation: tick 12s infinite linear;
+}
+
+.minute-hand {
+    width: 2px;
+    height: 10px;
+    transform: translateX(-50%);
+    animation: tick 1s infinite linear;
+}
+
+@keyframes tick {
+    100% { transform: translateX(-50%) rotate(360deg); }
+}
+
+/* Konteyner va bo'limlar */
+.container {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.status-badge {
+    background: #f0f0f0;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    color: #555;
+    border: 1px solid #e0e0e0;
+}
+
+textarea {
+    width: 100%;
+    height: 200px;
+    padding: 20px;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 1rem;
+    resize: vertical;
+    outline: none;
+    transition: box-shadow 0.3s ease;
+}
+
+textarea:focus {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    border-color: #111;
+}
+
+button {
+    margin-top: 15px;
+    padding: 12px 25px;
+    background-color: #111;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: transform 0.2s, background 0.2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    background-color: #333;
+}
+
+/* Vizualizator va Animatsiyalar */
+.canvas-area {
+    margin-top: 30px;
+    padding: 40px;
+    min-height: 250px;
+    border: 1px dashed #ccc;
+    border-radius: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    align-items: center;
+}
+
+.node {
+    padding: 15px 25px;
+    background: #fff;
+    border: 1px solid #111;
+    border-radius: 8px;
+    box-shadow: 4px 4px 0px #111; /* Qat'iy, retro dizayn soyasi */
+    animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    opacity: 0;
+}
+
+@keyframes popIn {
+    to { opacity: 1; transform: scale(1); }
+    from { opacity: 0; transform: scale(0.8); }
+}
+
+.clockwork-loader {
+    text-align: center;
+    margin: 30px 0;
+}
+
+.gear {
+    font-size: 2rem;
+    animation: spin 2s infinite linear;
+    display: inline-block;
+}
+
+@keyframes spin { 100% { transform: rotate(360deg); } }
+
+.hidden { display: none !important; }
+
+/* Cheksiz oqim (Infinite Feed) */
+.infinite-feed {
+    margin-top: 60px;
+    border-top: 1px solid #eaeaea;
+    padding-top: 40px;
+}
+
+.feed-card {
+    padding: 20px;
+    border: 1px solid #f0f0f0;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    transition: background 0.3s;
+}
+
+.feed-card:hover {
+    background: #fcfcfc;
+}
+
+.loading-more {
+    text-align: center;
+    padding: 20px;
+    color: #777;
+}
+</style>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const codeInput = document.getElementById('codeInput');
+    const loader = document.getElementById('loader');
+    const canvasArea = document.getElementById('canvasArea');
+    const feedContainer = document.getElementById('feedContainer');
+    const loadingMore = document.getElementById('loadingMore');
+
+    // 1. Vizualizator Mantig'i
+    analyzeBtn.addEventListener('click', () => {
+        const code = codeInput.value;
+        if (!code.trim()) return;
+
+        // Ekranni tozalash va loaderni ko'rsatish
+        canvasArea.innerHTML = '';
+        loader.classList.remove('hidden');
+        canvasArea.classList.add('hidden');
+
+        // Soat mexanizmi ishlashini simulyatsiya qilish (1.5 soniya)
+        setTimeout(() => {
+            loader.classList.add('hidden');
+            canvasArea.classList.remove('hidden');
+            
+            // Kodni tahlil qilish (Funksiyalarni qidirish)
+            const functionRegex = /function\s+([a-zA-Z0-9_]+)\s*\(/g;
+            let match;
+            const nodes = [];
+
+            while ((match = functionRegex.exec(code)) !== null) {
+                nodes.push(match[1]);
+            }
+
+            if (nodes.length === 0) {
+                canvasArea.innerHTML = '<p class="placeholder-text">Hech qanday funksiya topilmadi. Yana urinib ko\'ring.</p>';
+            } else {
+                // Tugunlarni (Nodes) ekranga chizish
+                nodes.forEach((nodeName, index) => {
+                    const nodeEl = document.createElement('div');
+                    nodeEl.className = 'node';
+                    nodeEl.style.animationDelay = `${index * 0.1}s`; // Navbatma-navbat chiqishi
+                    nodeEl.innerHTML = `<strong>⚙️ ${nodeName}()</strong>`;
+                    canvasArea.appendChild(nodeEl);
+                });
+            }
+        }, 1500);
+    });
+
+    // 2. Cheksiz Ma'lumotlar Oqimi (Infinite Scroll)
+    let pageCount = 1;
+
+    // Soxta ma'lumotlar generatori
+    const loadMoreData = () => {
+        return new Promise(resolve => {
+            setTimeout(() => {
+                const newData = [];
+                for (let i = 0; i < 4; i++) {
+                    newData.push(`Tahlil Log #${Math.floor(Math.random() * 10000)}: Xotira optimallashtirildi, 0.0${Math.floor(Math.random() * 9)}ms tezlik.`);
+                }
+                resolve(newData);
+            }, 1000); // 1 soniya yuklanish vaqti
+        });
+    };
+
+    // Yozuvlarni ekranga qo'shish funksiyasi
+    const appendToFeed = async () => {
+        loadingMore.classList.remove('hidden');
+        const data = await loadMoreData();
+        
+        data.forEach(text => {
+            const card = document.createElement('div');
+            card.className = 'feed-card';
+            card.innerHTML = `<span style="color: #888; font-size: 0.8rem;">Sahifa: ${pageCount}</span> <br> ${text}`;
+            feedContainer.appendChild(card);
+        });
+
+        loadingMore.classList.add('hidden');
+        pageCount++;
+    };
+
+    // Sahifa ohiriga kelganda ishlashini nazorat qiluvchi "Kuzatuvchi" (Observer)
+    const observer = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) {
+            appendToFeed();
+        }
+    }, { threshold: 1.0 });
+
+    // Dastlabki bir nechta elementni yuklash
+    appendToFeed().then(() => {
+        // Kuzatuvchini "Yana yuklanmoqda" yozuviga ulab qo'yamiz
+        observer.observe(loadingMore);
+    });
+});
+</script>
+    <script src="script.js"></script>
+</body>
+</html>
